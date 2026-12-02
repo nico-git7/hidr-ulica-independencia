@@ -8,7 +8,7 @@
  * Las claves viven solo en el servidor; el navegador nunca las ve.
  * El robot "sabe" lo que está en src/data (ver src/data/chatbot.ts para editar su entrenamiento).
  */
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk"; // solo tipos: el paquete se carga únicamente si se usa Claude
 import { chatbotKnowledge, chatbotPersonality, chatbotRules } from "../src/data/chatbot";
 import { faq, services } from "../src/data/services";
 import { steps } from "../src/data/process";
@@ -166,7 +166,9 @@ async function askGroq(system: string, messages: Msg[], model: string): Promise<
 }
 
 async function askClaude(system: string, messages: Msg[], model: string): Promise<string> {
-  const client = new Anthropic({ timeout: 25_000, maxRetries: 1 });
+  // Carga diferida: con Gemini o Groq no hace falta tener instalado el SDK de Anthropic.
+  const { default: AnthropicClient } = await import("@anthropic-ai/sdk");
+  const client = new AnthropicClient({ timeout: 25_000, maxRetries: 1 });
   try {
     const response = await client.beta.messages.create({
       model,
@@ -187,8 +189,8 @@ async function askClaude(system: string, messages: Msg[], model: string): Promis
       .join("\n")
       .trim();
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) throw new ProviderError("ocupado", "Claude 429");
-    if (error instanceof Anthropic.APIError) {
+    if (error instanceof AnthropicClient.RateLimitError) throw new ProviderError("ocupado", "Claude 429");
+    if (error instanceof AnthropicClient.APIError) {
       console.error(`[chat] Claude respondió ${error.status}: ${error.message}`);
     } else {
       console.error("[chat] Error inesperado con Claude:", error);

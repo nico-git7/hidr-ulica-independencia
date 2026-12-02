@@ -33,7 +33,7 @@ function devApi(): Plugin {
           console.error(error);
           res.statusCode = 500;
           res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify({ error: "dev" }));
+          res.end(JSON.stringify({ error: "dev", detalle: String(error).slice(0, 220) }));
         }
       });
     },
