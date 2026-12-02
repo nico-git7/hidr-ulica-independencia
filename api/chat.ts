@@ -30,6 +30,10 @@ const MAX_CHARS = 600; // largo máximo de cada mensaje del usuario
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
+/** Solo fuera de producción: motivo legible del error, para que `npm run dev` diga qué falta. */
+const isDev = process.env.NODE_ENV !== "production";
+const withDetail = (error: string, detalle: string) => (isDev ? { error, detalle } : { error });
+
 function buildSystemPrompt(): string {
   const servicios = services
     .map(
@@ -112,7 +116,13 @@ function pickProvider(): Provider | null {
 async function failed(provider: string, res: Response): Promise<never> {
   const body = (await res.text()).slice(0, 300);
   console.error(`[chat] ${provider} respondió ${res.status}: ${body}`);
-  throw new ProviderError(res.status === 429 ? "ocupado" : "no_disponible", `${provider} ${res.status}`);
+  let reason = body;
+  try {
+    reason = JSON.parse(body)?.error?.message ?? body;
+  } catch {
+    /* el cuerpo no era JSON: se usa tal cual */
+  }
+  throw new ProviderError(res.status === 429 ? "ocupado" : "no_disponible", `${provider} respondió ${res.status}: ${String(reason).slice(0, 160)}`);
 }
 
 async function askGemini(system: string, messages: Msg[], model: string): Promise<string> {
@@ -183,7 +193,7 @@ async function askClaude(system: string, messages: Msg[], model: string): Promis
     } else {
       console.error("[chat] Error inesperado con Claude:", error);
     }
-    throw new ProviderError("no_disponible", "Claude");
+    throw new ProviderError("no_disponible", "Claude no respondió; mirá la terminal.");
   }
 }
 
@@ -191,7 +201,10 @@ export async function POST(request: Request) {
   const provider = pickProvider();
   if (!provider) {
     console.error("[chat] Falta una clave: GEMINI_API_KEY, GROQ_API_KEY o ANTHROPIC_API_KEY.");
-    return json({ error: "no_configurado" }, 503);
+    return json(
+      withDetail("no_configurado", "Falta la clave del chat: poné GEMINI_API_KEY, GROQ_API_KEY o ANTHROPIC_API_KEY en .env.local y reiniciá npm run dev."),
+      503,
+    );
   }
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -215,8 +228,8 @@ export async function POST(request: Request) {
     if (!reply) return json({ error: "vacio" }, 502);
     return json({ reply });
   } catch (error) {
-    if (error instanceof ProviderError) return json({ error: error.kind }, error.kind === "ocupado" ? 429 : 502);
+    if (error instanceof ProviderError) return json(withDetail(error.kind, error.message), error.kind === "ocupado" ? 429 : 502);
     console.error("[chat] Error inesperado:", error);
-    return json({ error: "no_disponible" }, 502);
+    return json(withDetail("no_disponible", "No se pudo conectar con el proveedor de IA (mirá la terminal)."), 502);
   }
 }
