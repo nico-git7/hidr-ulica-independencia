@@ -29,6 +29,11 @@ función que envía el correo. `vercel.json` redirige todas las rutas a `index.h
 **Resend:** verificá el dominio de la empresa, generá una API key y completá `RESEND_API_KEY`, `CONTACT_TO_EMAIL` y
 `CONTACT_FROM_EMAIL`. Sin ellas la función responde error y el formulario muestra el botón de WhatsApp.
 
+> **Importante al editar `api/`:** esas funciones corren en Node como módulos ESM, que exige la extensión en los imports
+> relativos (`from "../src/data/chatbot.js"`, aunque el archivo sea `.ts`). Sin la extensión, Vercel devuelve
+> `500 FUNCTION_INVOCATION_FAILED`. Si cambiás algo en `api/`, probalo abriendo `https://TU-SITIO/api/chat`: tiene que
+> responder `405 Method Not Allowed` (la función existe; solo acepta POST).
+
 > Otro hosting (Netlify, Cloudflare, servidor propio): el sitio estático funciona en cualquiera con redirección SPA
 > a `index.html`, pero `api/contacto.ts` está escrita para Vercel y habría que portarla.
 
