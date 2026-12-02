@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Paleta de marca */
+  --color-night: #131a39;
+  --color-night-2: #1e2757;
+  --color-paper: #f8f7fc;
+  --color-lavender: #e6e2f8;
+  --color-lavender-soft: #efecfa;
+  --color-violet: #5233d1;
+  --color-violet-soft: #b7a6ff;
+  --color-arc-violet: #7b5cf5;
+  --color-arc-blue: #3e6bf2;
+  --color-sky: #8fd0ff;
+  --color-yellow: #ffc72c;
+  --color-ink-muted: #444b6e;
+  --color-ink-muted-dark: #b8bede;
+
+  /* Escala tipográfica (fluida, mobile-first) */
+  --text-display: clamp(2.375rem, 1.6rem + 3.2vw, 4rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.02em;
+  --text-h2: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.015em;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-night);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+
+  /* Foco visible: violeta sobre claro, amarillo sobre azul noche */
+  :focus-visible {
+    outline: 3px solid var(--color-violet);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  [data-tone="night"] :focus-visible,
+  [data-tone="night"]:focus-visible {
+    outline-color: var(--color-yellow);
+  }
+}
+
+@layer components {
+  /* Enlace de texto subrayado, para usar dentro de párrafos y listas */
+  .link {
+    color: var(--color-violet);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms;
+  }
+  .link:hover {
+    text-decoration-color: transparent;
+  }
+  [data-tone="night"] .link {
+    color: var(--color-sky);
+  }
+}
+
+/* Entrada sutil de las pantallas de la portada; se omite si el usuario pidió menos movimiento */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
