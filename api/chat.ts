@@ -19,11 +19,11 @@ type Provider = "gemini" | "groq" | "anthropic";
 /** Modelos por defecto; se pueden cambiar con CHAT_MODEL (los nombres de los modelos cambian con el tiempo). */
 const DEFAULT_MODEL: Record<Provider, string> = {
   gemini: "gemini-2.5-flash",
-  groq: "llama-3.3-70b-versatile",
+  groq: "openai/gpt-oss-120b",
   anthropic: "claude-opus-5-5",
 };
 
-const MAX_REPLY_TOKENS = 600;
+const MAX_REPLY_TOKENS = 400;
 const MAX_MESSAGES = 12; // historial máximo que se acepta por consulta
 const MAX_CHARS = 600; // largo máximo de cada mensaje del usuario
 
@@ -34,11 +34,11 @@ function buildSystemPrompt(): string {
   const servicios = services
     .map(
       (s) =>
-        `- ${s.name} (${s.segment}). Problema: ${s.problem} Incluye: ${s.includes.join("; ")}. Cómo se cobra: ${s.pricing}`,
+        `- ${s.name} (${s.segment}). Incluye: ${s.includes.join("; ")}. Cómo se cobra: ${s.pricing}`,
     )
     .join("\n");
   const proceso = steps
-    .map((s) => `- Etapa ${s.n}, ${s.name}: hacemos: ${s.we} Necesitamos de vos: ${s.you} Te llevás: ${s.get}`)
+    .map((s) => `- Etapa ${s.n}, ${s.name}: ${s.short} Te llevás: ${s.get}`)
     .join("\n");
   const proyectos = projects
     .map((p) => `- ${p.name} (${kindLabel[p.kind]}, ${p.field}): ${p.summary} ${p.status}`)
@@ -144,6 +144,8 @@ async function askGroq(system: string, messages: Msg[], model: string): Promise<
       model,
       max_tokens: MAX_REPLY_TOKENS,
       temperature: 0.4,
+      // Los modelos gpt-oss razonan antes de responder; en un chat corto alcanza con poco razonamiento.
+      ...(model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}),
       messages: [{ role: "system", content: system }, ...messages],
     }),
     signal: AbortSignal.timeout(25_000),
