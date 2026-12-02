@@ -252,3 +252,8 @@
     }
   }
 }
+
+/* Fichas claras dentro de una sección oscura: el foco vuelve a ser violeta. */
+[data-tone="night"] [data-tone="light"] :focus-visible {
+  outline-color: var(--color-violet);
+}
