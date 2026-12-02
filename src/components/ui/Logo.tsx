@@ -1,20 +1,23 @@
 import { Arcs } from "./Arcs";
 import { cx } from "@/lib/cx";
 
-/** REEMPLAZAR por el logo oficial (SVG) cuando esté disponible. */
-export function Logo({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
+/**
+ * Wordmark: la C de tres arcos hace de inicial de "Crisani", como en la guía de marca.
+ * "color": logo de tres colores (fondos claros). "mono": C de un solo color (fondos oscuros).
+ * REEMPLAZAR por el SVG oficial cuando esté disponible.
+ */
+export function Logo({ variant = "color", className }: { variant?: "color" | "mono"; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2.5", className)}>
-      <Arcs className="size-8" />
-      <span
-        className={cx(
-          "text-lg leading-none tracking-tight",
-          tone === "dark" ? "text-paper" : "text-night",
-        )}
-      >
-        <span className="font-extrabold">Crisani</span>{" "}
-        <span className="font-normal">Software</span>
-      </span>
+    <span
+      aria-hidden="true"
+      className={cx(
+        "inline-flex items-center text-[1.65rem] font-extrabold leading-none tracking-[-0.03em]",
+        variant === "mono" ? "text-paper" : "text-night",
+        className,
+      )}
+    >
+      <Arcs className="-mr-[0.04em] size-[1.1em]" mono={variant === "mono" ? "var(--color-yellow)" : undefined} />
+      risani
     </span>
   );
 }

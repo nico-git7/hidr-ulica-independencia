@@ -1,15 +1,15 @@
 import { cx } from "@/lib/cx";
 
 /**
- * Los tres arcos de la C de Crisani: una C armada con tres piezas,
- * una por cada socio (Cristian, Said y Nico).
- * Ángulos en grados, medidos desde el eje X en sentido horario (convención SVG).
+ * Los tres arcos de la C de Crisani: una pieza por socio (Cristian, Said y Nico).
+ * Ángulos en grados desde el eje X, en sentido horario (convención SVG).
+ * La apertura de la C queda a la derecha.
  */
 const R = 38;
 const PIECES = [
-  { from: 236, to: 300, color: "var(--color-arc-violet)", label: "Cristian" },
-  { from: 148, to: 212, color: "var(--color-arc-blue)", label: "Said" },
-  { from: 60, to: 124, color: "var(--color-sky)", label: "Nico" },
+  { from: 233.7, to: 325, color: "var(--color-violet)", name: "Cristian" },
+  { from: 134.3, to: 225.7, color: "var(--color-blue)", name: "Said" },
+  { from: 35, to: 126.3, color: "var(--color-sky)", name: "Nico" },
 ] as const;
 
 const point = (deg: number) => {
@@ -19,34 +19,25 @@ const point = (deg: number) => {
 
 type Props = {
   className?: string;
-  /** Si se indica, las otras dos piezas se atenúan para resaltar una. */
+  /** Resalta una sola pieza y atenúa las otras dos. */
   only?: 0 | 1 | 2;
-  title?: string;
+  /** Dibuja la C de un solo color (para fondos oscuros, amarillos, etc.). */
+  mono?: string;
 };
 
-export function Arcs({ className, only, title }: Props) {
+export function Arcs({ className, only, mono }: Props) {
   return (
-    <svg
-      viewBox="0 0 100 100"
-      className={cx("shrink-0", className)}
-      role={title ? "img" : undefined}
-      aria-label={title}
-      aria-hidden={title ? undefined : true}
-      focusable="false"
-    >
+    <svg viewBox="0 0 100 100" className={cx("shrink-0", className)} aria-hidden="true" focusable="false">
       {PIECES.map((p, i) => (
         <path
-          key={p.label}
+          key={p.name}
           d={`M ${point(p.from)} A ${R} ${R} 0 0 1 ${point(p.to)}`}
           fill="none"
-          stroke={p.color}
-          strokeWidth={12}
-          strokeLinecap="round"
+          stroke={mono ?? p.color}
+          strokeWidth={14}
           opacity={only === undefined || only === i ? 1 : 0.2}
         />
       ))}
     </svg>
   );
 }
-
-export const arcColors = PIECES.map((p) => p.color);

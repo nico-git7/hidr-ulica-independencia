@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
-import type { ScreenId } from "@/content/projects";
+import type { ScreenId } from "@/data/projects";
 
 /**
  * Pantallas de ejemplo armadas en código. Son ilustrativas: usan datos inventados

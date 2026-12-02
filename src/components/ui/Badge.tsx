@@ -1,4 +1,4 @@
-import { kindLabel, type ProjectKind } from "@/content/projects";
+import { kindLabel, type ProjectKind } from "@/data/projects";
 import { cx } from "@/lib/cx";
 
 const styles: Record<ProjectKind, string> = {
