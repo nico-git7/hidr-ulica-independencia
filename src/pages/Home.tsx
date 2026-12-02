@@ -16,7 +16,7 @@ export function Home() {
       <PorQue />
       <ProyectosDestacados />
       <ProcesoResumen />
-      <ContactCta robot />
+      <ContactCta />
     </>
   );
 }
