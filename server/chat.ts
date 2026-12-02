@@ -9,10 +9,10 @@
  * El robot "sabe" lo que está en src/data (ver src/data/chatbot.ts para editar su entrenamiento).
  */
 import type Anthropic from "@anthropic-ai/sdk"; // solo tipos: el paquete se carga únicamente si se usa Claude
-import { chatbotKnowledge, chatbotPersonality, chatbotRules } from "../src/data/chatbot.js";
-import { faq, services } from "../src/data/services.js";
-import { steps } from "../src/data/process.js";
-import { kindLabel, projects, upcoming } from "../src/data/projects.js";
+import { chatbotKnowledge, chatbotPersonality, chatbotRules } from "../src/data/chatbot";
+import { faq, services } from "../src/data/services";
+import { steps } from "../src/data/process";
+import { kindLabel, projects, upcoming } from "../src/data/projects";
 
 type Provider = "gemini" | "groq" | "anthropic";
 

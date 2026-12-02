@@ -17,7 +17,7 @@ function devApi(): Plugin {
         const match = req.url?.split("?")[0].match(/^\/api\/([a-z-]+)$/);
         if (!match || req.method !== "POST") return next();
         try {
-          const mod = await server.ssrLoadModule(`/api/${match[1]}.ts`);
+          const mod = await server.ssrLoadModule(`/server/${match[1]}.ts`);
           const chunks: Buffer[] = [];
           for await (const chunk of req) chunks.push(chunk as Buffer);
           const request = new Request(`http://${req.headers.host}${req.url}`, {

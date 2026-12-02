@@ -2,7 +2,7 @@
  * Función serverless (Vercel) que recibe el formulario y envía el correo con la API de Resend.
  * Variables privadas: RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL.
  */
-import { interests } from "../src/data/interests.js";
+import { interests } from "../src/data/interests";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
